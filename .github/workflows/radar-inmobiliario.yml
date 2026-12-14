@@ -35,7 +35,7 @@ jobs:
         working-directory: radar-inmobiliario
         run: python -m py_compile app.py data_loader.py data_processing.py
 
-      - name: Ejecutar pruebas unitarias
+      - name: Ejecutar pruebas unitarias y smoke test
         working-directory: radar-inmobiliario
         run: python -m pytest -q
 
@@ -60,3 +60,44 @@ jobs:
           print(f"Filas finales: {report['rows_final']}")
           print(f"Nulos finales: {report['missing_values_final']}")
           PY
+
+      - name: Instalar Playwright
+        run: python -m pip install -r radar-inmobiliario/requirements-screenshots.txt
+
+      - name: Instalar Chromium
+        run: python -m playwright install --with-deps chromium
+
+      - name: Iniciar Streamlit
+        working-directory: radar-inmobiliario
+        run: |
+          nohup python -m streamlit run app.py --server.address 127.0.0.1 --server.port 8501 --server.headless true > /tmp/radar-streamlit.log 2>&1 &
+          echo $! > /tmp/radar-streamlit.pid
+
+      - name: Esperar a que la aplicación esté disponible
+        run: |
+          python - <<'PY'
+          import time
+          import urllib.request
+
+          for attempt in range(90):
+              try:
+                  with urllib.request.urlopen("http://127.0.0.1:8501/_stcore/health", timeout=3) as response:
+                      if response.status == 200:
+                          print("Streamlit está disponible.")
+                          break
+              except Exception:
+                  time.sleep(2)
+          else:
+              raise RuntimeError("Streamlit no respondió. Revisa /tmp/radar-streamlit.log")
+          PY
+
+      - name: Capturar tres evidencias visuales
+        working-directory: radar-inmobiliario
+        run: python scripts/capture_screenshots.py
+
+      - name: Publicar capturas como artefacto
+        uses: actions/upload-artifact@v4
+        with:
+          name: radar-inmobiliario-evidencias
+          path: radar-inmobiliario/artifacts/*.png
+          if-no-files-found: error
