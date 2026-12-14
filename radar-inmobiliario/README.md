@@ -71,7 +71,7 @@ python -m pip install -r requirements-dev.txt
 python -m pytest -q
 ```
 
-Las pruebas usan datos pequeños de ejemplo creados exclusivamente para comprobar las funciones. No sustituyen el dataset Properati de la aplicación.
+Las pruebas unitarias usan datos pequeños de ejemplo; el smoke test ejecuta la aplicación. GitHub Actions también valida el ZIP real: 146.660 filas cargadas, 4.726 extremos excluidos, 141.934 filas finales y cero nulos. El workflow genera tres capturas reales de la aplicación en `artifacts/`.
 
 ## Publicación en Streamlit Community Cloud
 
