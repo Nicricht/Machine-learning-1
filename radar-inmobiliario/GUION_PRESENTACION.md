@@ -6,7 +6,7 @@
 
 ## 1:00–4:00 | Demostración de la aplicación
 
-1. “Al abrir la aplicación vemos el resumen de publicaciones. Los indicadores muestran cuántos resultados coinciden con la búsqueda, el precio mediano, el precio mediano por metro cuadrado y la superficie mediana.”
+1. “Al abrir la aplicación vemos el resumen de publicaciones. En la ejecución con el dataset limpio aparecen 141.934 publicaciones, un precio mediano de USD 163.000, un precio mediano de USD 2.224 por metro cuadrado y una superficie mediana de 72 m². Estos indicadores cambian al modificar los filtros.”
 2. “Primero selecciono uno o varios tipos de propiedad. Se actualizan los resultados y los gráficos.”
 3. “Después cambio la zona. Así puedo comparar publicaciones de distintas áreas.”
 4. “Ahora reduzco el presupuesto máximo y aumento la superficie mínima. La tabla muestra solo las publicaciones que cumplen esas condiciones.”
@@ -16,7 +16,7 @@
 
 ## 4:00–5:00 | Aprendizajes y cierre
 
-“Para preparar los datos utilicé Pandas: corregí tipos, imputé valores faltantes mediante medianas agrupadas, revisé valores extremos con IQR y Z-score y calculé el precio por metro cuadrado. Utilicé IA generativa mediante vibe coding para proponer código y estructura, pero revisé las columnas, las reglas de limpieza, los filtros y las salidas. Aprendí que una buena aplicación de datos no consiste solo en mostrar gráficos: debe resolver una necesidad concreta, permitir explorar los datos y comunicar con claridad sus limitaciones. Radar Inmobiliario usa datos históricos, por lo que sirve para explorar patrones, no para confirmar avisos vigentes ni reemplazar una tasación.”
+“Para preparar los datos utilicé Pandas: cargué 146.660 filas, excluí 4.726 registros extremos detectados con IQR y Z-score, y obtuve 141.934 filas sin valores faltantes. Corregí tipos, imputé valores faltantes mediante medianas agrupadas y calculé el precio por metro cuadrado. Utilicé IA generativa mediante vibe coding para proponer código y estructura, pero revisé las columnas, las reglas de limpieza, los filtros y las salidas. Aprendí que una buena aplicación de datos no consiste solo en mostrar gráficos: debe resolver una necesidad concreta, permitir explorar los datos y comunicar con claridad sus limitaciones. Radar Inmobiliario usa datos históricos, por lo que sirve para explorar patrones, no para confirmar avisos vigentes ni reemplazar una tasación.”
 
 ## Preguntas que podrían hacer
 
