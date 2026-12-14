@@ -26,3 +26,12 @@ Repositorio de MLY0100 Machine Learning. El proyecto utiliza Properati y la meto
 El notebook usa una muestra de hasta 12.000 observaciones para regresión y 8.000 para clasificación, por lo que ejecutar los modelos puede requerir recursos de cómputo y varios minutos. Para ejecución local también se pueden instalar las dependencias con `pip install -r requirements.txt`. El workflow `validate-ev2.yml` comprueba la ejecución sin el ZIP precargado para cubrir el caso de un entorno nuevo.
 
 EV2 utiliza muestras reproducibles de hasta 12.000 registros para regresión y 8.000 para clasificación por el costo computacional de KNN y SVM. La validación cruzada utiliza submuestras de entrenamiento. Los CSV generados son archivos de trabajo y no es necesario versionarlos.
+
+## Proyecto final C&P 3: Radar Inmobiliario
+
+- Aplicación Streamlit en `radar-inmobiliario/app.py`.
+- Exploración interactiva de Properati con filtros, indicadores, gráficos, tabla y descarga CSV.
+- Preparación de datos y filtros en módulos separados.
+- Ficha del proyecto, prompts de IA, guion de presentación, checklist de rúbrica y pruebas automatizadas.
+- Ejecutar desde la raíz: `streamlit run radar-inmobiliario/app.py`.
+- Pruebas: `cd radar-inmobiliario && python -m pip install -r requirements-dev.txt && python -m pytest -q`.

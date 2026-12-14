@@ -1,0 +1,103 @@
+name: Radar Inmobiliario CI
+
+on:
+  push:
+    branches:
+      - proyecto-final-radar-inmobiliario
+    paths:
+      - "radar-inmobiliario/**"
+      - "requirements.txt"
+      - ".github/workflows/radar-inmobiliario.yml"
+  pull_request:
+    branches:
+      - evaluacion-transversal
+    paths:
+      - "radar-inmobiliario/**"
+      - "requirements.txt"
+      - ".github/workflows/radar-inmobiliario.yml"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Instalar dependencias
+        run: python -m pip install -r radar-inmobiliario/requirements-dev.txt
+
+      - name: Comprobar sintaxis
+        working-directory: radar-inmobiliario
+        run: python -m py_compile app.py data_loader.py data_processing.py
+
+      - name: Ejecutar pruebas unitarias y smoke test
+        working-directory: radar-inmobiliario
+        run: python -m pytest -q
+
+      - name: Validar dataset Properati real
+        working-directory: radar-inmobiliario
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from data_loader import load_properati
+
+          data, report, source = load_properati(Path.cwd())
+
+          assert len(data) >= 30000, "El dataset preparado tiene menos de 30.000 filas."
+          assert report["missing_values_final"] == 0, "Quedaron valores faltantes."
+          assert (data["price"] > 0).all(), "Hay precios no positivos."
+          assert (data["surface_total"] > 0).all(), "Hay superficies no positivas."
+          assert (data["price_per_m2"] > 0).all(), "Hay precios por m² no positivos."
+
+          print(f"Fuente: {source}")
+          print(f"Filas cargadas: {report['rows_loaded']}")
+          print(f"Extremos excluidos: {report['outliers_removed']}")
+          print(f"Filas finales: {report['rows_final']}")
+          print(f"Nulos finales: {report['missing_values_final']}")
+          PY
+
+      - name: Instalar Playwright
+        run: python -m pip install -r radar-inmobiliario/requirements-screenshots.txt
+
+      - name: Instalar Chromium
+        run: python -m playwright install --with-deps chromium
+
+      - name: Iniciar Streamlit
+        working-directory: radar-inmobiliario
+        run: |
+          nohup python -m streamlit run app.py --server.address 127.0.0.1 --server.port 8501 --server.headless true > /tmp/radar-streamlit.log 2>&1 &
+          echo $! > /tmp/radar-streamlit.pid
+
+      - name: Esperar a que la aplicación esté disponible
+        run: |
+          python - <<'PY'
+          import time
+          import urllib.request
+
+          for attempt in range(90):
+              try:
+                  with urllib.request.urlopen("http://127.0.0.1:8501/_stcore/health", timeout=3) as response:
+                      if response.status == 200:
+                          print("Streamlit está disponible.")
+                          break
+              except Exception:
+                  time.sleep(2)
+          else:
+              raise RuntimeError("Streamlit no respondió. Revisa /tmp/radar-streamlit.log")
+          PY
+
+      - name: Capturar tres evidencias visuales
+        working-directory: radar-inmobiliario
+        run: python scripts/capture_screenshots.py
+
+      - name: Publicar capturas como artefacto
+        uses: actions/upload-artifact@v4
+        with:
+          name: radar-inmobiliario-evidencias
+          path: radar-inmobiliario/artifacts/*.png
+          if-no-files-found: error
